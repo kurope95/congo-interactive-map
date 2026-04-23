@@ -20,7 +20,7 @@ export default function BypassInfoPanel({ bypass, onClose }: BypassInfoPanelProp
   const status = statusColors[bypass.status] || statusColors['partially-operational'];
 
   return (
-    <div className="absolute top-0 right-0 h-full w-full sm:w-[420px] z-[1001] pointer-events-auto">
+    <div className="absolute top-0 right-0 h-full w-full sm:w-[420px] z-[1005] pointer-events-auto">
       <div className="h-full bg-white/95 backdrop-blur-xl shadow-2xl border-l border-slate-200/50 overflow-y-auto">
         {/* Header with gradient */}
         <div className="sticky top-0 z-10 bg-gradient-to-br from-red-600 via-orange-600 to-amber-500 text-white">
@@ -37,9 +37,10 @@ export default function BypassInfoPanel({ bypass, onClose }: BypassInfoPanelProp
               </div>
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-lg bg-white/30 hover:bg-white/50 flex items-center justify-center transition-colors border border-white/40"
+                aria-label="Close panel"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 

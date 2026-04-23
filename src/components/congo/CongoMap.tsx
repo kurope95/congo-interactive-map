@@ -5,11 +5,14 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   riverSections,
+  tributaries,
   railwayBypasses,
   keyCities,
+  miningLocations,
+  logisticsCorridors,
   mapConfig,
 } from '@/data/congo-river-data';
-import type { RailwayBypass } from '@/data/congo-river-data';
+import type { RailwayBypass, MiningLocation, LogisticsCorridor } from '@/data/congo-river-data';
 
 interface CongoMapProps {
   onBypassSelect: (bypass: RailwayBypass | null) => void;
@@ -124,6 +127,66 @@ export default function CongoMap({ onBypassSelect, selectedBypassId }: CongoMapP
       iconAnchor: [25, 19],
     });
   }, []);
+
+  const categoryColors: Record<string, { gradient: string; border: string; emoji: string }> = {
+    'copper-cobalt': { gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%)', border: '#fbbf24', emoji: '⛏' },
+    'gold': { gradient: 'linear-gradient(135deg, #fbbf24 0%, #eab308 50%, #ca8a04 100%)', border: '#fde047', emoji: '🥇' },
+    'diamonds': { gradient: 'linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%)', border: '#c4b5fd', emoji: '💎' },
+    'coltan-tin': { gradient: 'linear-gradient(135deg, #6ee7b7 0%, #34d399 50%, #10b981 100%)', border: '#a7f3d0', emoji: '⚡' },
+    'uranium': { gradient: 'linear-gradient(135deg, #fca5a5 0%, #ef4444 50%, #dc2626 100%)', border: '#fecaca', emoji: '☢' },
+    'mixed': { gradient: 'linear-gradient(135deg, #93c5fd 0%, #3b82f6 50%, #2563eb 100%)', border: '#bfdbfe', emoji: '⛏' },
+  };
+
+  const createMineIcon = useCallback((mine: MiningLocation) => {
+    const cat = categoryColors[mine.mineralCategory] || categoryColors['mixed'];
+    const size = mine.status === 'active' ? 32 : 26;
+    const opacity = mine.status === 'historical' ? 0.6 : 1;
+
+    return L.divIcon({
+      className: 'mine-marker',
+      html: `
+        <div style="
+          position: relative;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          opacity: ${opacity};
+        ">
+          <div style="
+            width: ${size}px;
+            height: ${size}px;
+            background: ${cat.gradient};
+            border: 2.5px solid ${cat.border};
+            border-radius: 4px;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4), 0 0 0 2px ${cat.border}44;
+            transition: transform 0.2s;
+          " onmouseover="this.parentElement.style.transform='scale(1.3)';"
+             onmouseout="this.parentElement.style.transform='scale(1)';">
+            <span style="transform: rotate(-45deg); font-size: ${size * 0.45}px;">${cat.emoji}</span>
+          </div>
+          <div style="
+            margin-top: 1px;
+            white-space: nowrap;
+            font-size: 9px;
+            font-weight: 800;
+            color: #92400e;
+            text-shadow: 0 0 3px white, 0 0 6px white, 0 0 9px white;
+            pointer-events: none;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          ">${mine.name.split(' ')[0].toUpperCase()}</div>
+        </div>
+      `,
+      iconSize: [size + 10, size + 18],
+      iconAnchor: [(size + 10) / 2, (size + 10) / 2],
+    });
+  }, [categoryColors]);
 
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
@@ -247,6 +310,52 @@ export default function CongoMap({ onBypassSelect, selectedBypassId }: CongoMapP
       );
     });
 
+    // ===== MAJOR TRIBUTARIES =====
+    tributaries.forEach((trib) => {
+      const coords = trib.coordinates.map(
+        (c) => [c[0], c[1]] as [number, number]
+      );
+
+      // Tributary glow
+      L.polyline(coords, {
+        color: '#60a5fa',
+        weight: 8,
+        opacity: 0.12,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(map);
+
+      // Tributary line
+      const polyline = L.polyline(coords, {
+        color: '#3b82f6',
+        weight: 3,
+        opacity: 0.6,
+        lineCap: 'round',
+        lineJoin: 'round',
+        dashArray: '6, 4',
+      }).addTo(map);
+
+      polyline.bindPopup(
+        `<div style="min-width: 200px; font-family: system-ui;">
+          <h3 style="margin: 0 0 6px; font-size: 14px; font-weight: 800; color: #1e40af;">
+            ${trib.name}
+          </h3>
+          <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+            <span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">
+              TRIBUTARY
+            </span>
+            <span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 11px;">
+              ${trib.lengthKm} km
+            </span>
+          </div>
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #334155;">
+            ${trib.description}
+          </p>
+        </div>`,
+        { maxWidth: 300, className: 'custom-popup' }
+      );
+    });
+
     // ===== RAILWAY BYPASSES =====
     railwayBypasses.forEach((bypass) => {
       const coords = bypass.coordinates.map(
@@ -345,9 +454,140 @@ export default function CongoMap({ onBypassSelect, selectedBypassId }: CongoMapP
             ${city.hasRailway ? '<span style="background: #ffedd5; color: #9a3412; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">🚂 Railway</span>' : ''}
           </div>
           <p style="margin: 0 0 6px; font-size: 11px; font-weight: 600; color: #475569;">${city.importance}</p>
-          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #334155;">${city.description.substring(0, 250)}${city.description.length > 250 ? '...' : ''}</p>
+          <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #334155;">${city.description}</p>
         </div>`,
-        { maxWidth: 320, className: 'custom-popup' }
+        { maxWidth: 320, maxHeight: 400, className: 'custom-popup' }
+      );
+    });
+
+    // ===== SCALE CONTROL =====
+    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
+
+    // ===== LOGISTICS CORRIDORS =====
+    const corridorColors: Record<string, string> = {
+      'railway': '#f97316',
+      'road': '#ef4444',
+      'river-rail': '#3b82f6',
+      'lake-rail': '#06b6d4',
+    };
+
+    const corridorDashes: Record<string, [number, number]> = {
+      'railway': [12, 8],
+      'road': [8, 6],
+      'river-rail': [16, 6],
+      'lake-rail': [10, 6],
+    };
+
+    logisticsCorridors.forEach((corridor) => {
+      const coords = corridor.coordinates.map(
+        (c) => [c[0], c[1]] as [number, number]
+      );
+
+      const color = corridorColors[corridor.corridorType] || '#94a3b8';
+      const dash = corridorDashes[corridor.corridorType] || [8, 6];
+
+      // Glow
+      L.polyline(coords, {
+        color: color,
+        weight: 8,
+        opacity: 0.12,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(map);
+
+      // Main line
+      const polyline = L.polyline(coords, {
+        color: color,
+        weight: 3,
+        opacity: 0.7,
+        dashArray: `${dash[0]}, ${dash[1]}`,
+        lineCap: 'round',
+        lineJoin: 'round',
+        className: 'logistics-corridor',
+      }).addTo(map);
+
+      const statusLabel = corridor.status === 'operational' ? 'OPERATIONAL' :
+        corridor.status === 'partially-operational' ? 'PARTIALLY OPERATIONAL' : 'PROPOSED';
+      const statusColor = corridor.status === 'operational' ? '#10b981' :
+        corridor.status === 'partially-operational' ? '#f59e0b' : '#94a3b8';
+
+      polyline.bindPopup(
+        `<div style="min-width: 280px; font-family: system-ui;">
+          <h3 style="margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #92400e;">
+            🚛 ${corridor.name}
+          </h3>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+            <span style="background: ${statusColor}22; color: ${statusColor}; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">${statusLabel}</span>
+            <span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">${corridor.corridorType.toUpperCase()}</span>
+          </div>
+          <p style="margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: #334155;">${corridor.description}</p>
+          <div style="margin-bottom: 6px;">
+            <span style="font-size: 10px; font-weight: 700; color: #64748b;">MINERALS:</span>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px;">
+              ${corridor.mineralsTransported.map(m => `<span style="background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600;">${m}</span>`).join('')}
+            </div>
+          </div>
+          <div style="background: #f0fdf4; padding: 4px 8px; border-radius: 4px; border-left: 3px solid #22c55e;">
+            <span style="font-size: 10px; font-weight: 700; color: #166534;">EXPORT →</span>
+            <span style="font-size: 11px; color: #15803d; margin-left: 4px;">${corridor.exportDestination}</span>
+          </div>
+        </div>`,
+        { maxWidth: 350, className: 'custom-popup' }
+      );
+    });
+
+    // ===== MINING LOCATIONS =====
+    miningLocations.forEach((mine) => {
+      const cat = categoryColors[mine.mineralCategory] || categoryColors['mixed'];
+
+      const marker = L.marker(mine.coordinates, {
+        icon: createMineIcon(mine),
+        interactive: true,
+      }).addTo(map);
+
+      const statusBadge: Record<string, { bg: string; text: string; label: string }> = {
+        'active': { bg: '#dcfce7', text: '#166534', label: 'Active' },
+        'partially-active': { bg: '#fef9c3', text: '#854d0e', label: 'Partially Active' },
+        'historical': { bg: '#fee2e2', text: '#991b1b', label: 'Historical' },
+      };
+      const st = statusBadge[mine.status] || statusBadge['active'];
+
+      marker.bindPopup(
+        `<div style="min-width: 300px; font-family: system-ui;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="width: 36px; height: 36px; background: ${cat.gradient}; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">${cat.emoji}</div>
+            <div>
+              <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: #0f172a;">${mine.name}</h3>
+              <span style="font-size: 11px; font-weight: 600; color: #64748b;">${mine.operator}</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
+            <span style="background: ${st.bg}; color: ${st.text}; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;">${st.label}</span>
+            ${mine.minerals.map(m => `<span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">${m}</span>`).join('')}
+          </div>
+          <p style="margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: #334155;">${mine.description}</p>
+          <div style="background: #f8fafc; border-radius: 8px; padding: 8px; margin-bottom: 8px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <div>
+                <span style="font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Production</span>
+                <p style="margin: 2px 0 0; font-size: 11px; font-weight: 600; color: #1e293b;">${mine.annualProduction}</p>
+              </div>
+              <div>
+                <span style="font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Transport Hub</span>
+                <p style="margin: 2px 0 0; font-size: 11px; font-weight: 600; color: #1e293b;">${mine.nearestTransportHub}</p>
+              </div>
+            </div>
+          </div>
+          <div style="background: #fffbeb; border-radius: 6px; padding: 6px 8px; border-left: 3px solid #f59e0b;">
+            <span style="font-size: 9px; font-weight: 700; color: #92400e; text-transform: uppercase;">Global Significance</span>
+            <p style="margin: 2px 0 0; font-size: 11px; color: #78350f;">${mine.globalSignificance}</p>
+          </div>
+          <div style="margin-top: 6px; background: #f0fdf4; border-radius: 6px; padding: 6px 8px; border-left: 3px solid #22c55e;">
+            <span style="font-size: 9px; font-weight: 700; color: #166534; text-transform: uppercase;">Logistics Corridor</span>
+            <p style="margin: 2px 0 0; font-size: 11px; color: #15803d;">${mine.transportCorridor}</p>
+          </div>
+        </div>`,
+        { maxWidth: 350, maxHeight: 450, className: 'custom-popup' }
       );
     });
 
@@ -362,7 +602,7 @@ export default function CongoMap({ onBypassSelect, selectedBypassId }: CongoMapP
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [createCityIcon, createBypassButton, onBypassSelect]);
+  }, [createCityIcon, createBypassButton, createMineIcon, onBypassSelect]);
 
   // Handle bypass selection highlighting
   useEffect(() => {

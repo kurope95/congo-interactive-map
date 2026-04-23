@@ -38,6 +38,12 @@ export default function Legend() {
               <span className="text-xs font-medium text-slate-700">Non-Navigable (Rapids/Falls)</span>
             </div>
 
+            {/* Tributary */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-1 border-t-2 border-dashed border-blue-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-700">Major Tributary</span>
+            </div>
+
             {/* Railway Bypass */}
             <div className="flex items-center gap-3">
               <div className="w-8 h-1.5 border-t-2 border-dashed border-orange-600 shrink-0" />
@@ -81,8 +87,66 @@ export default function Legend() {
             <div className="border-t border-slate-200 my-2" />
 
             <p className="text-[10px] text-slate-500 leading-relaxed">
-              Click on river sections, cities, or the 🚂 bypass buttons for detailed information about navigation conditions, infrastructure, and history.
+              Click on river sections, cities, mines, or the 🚂 bypass buttons for detailed information about navigation conditions, infrastructure, and history.
             </p>
+
+            <div className="border-t border-slate-200 my-2" />
+
+            <p className="text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Mining & Resources</p>
+
+            {/* Copper-Cobalt Mine */}
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-yellow-300 flex items-center justify-center text-white text-[8px] shrink-0 shadow-sm" style={{ transform: 'rotate(45deg)', borderRadius: '2px' }}>
+                <span style={{ transform: 'rotate(-45deg)' }}>⛏</span>
+              </div>
+              <span className="text-xs font-medium text-slate-700">Copper-Cobalt Mine</span>
+            </div>
+
+            {/* Gold Mine */}
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 bg-gradient-to-br from-yellow-300 to-yellow-500 border-2 border-yellow-200 flex items-center justify-center text-white text-[8px] shrink-0 shadow-sm" style={{ transform: 'rotate(45deg)', borderRadius: '2px' }}>
+                <span style={{ transform: 'rotate(-45deg)' }}>🥇</span>
+              </div>
+              <span className="text-xs font-medium text-slate-700">Gold Mine</span>
+            </div>
+
+            {/* Diamond Mine */}
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 bg-gradient-to-br from-violet-400 to-violet-600 border-2 border-violet-300 flex items-center justify-center text-white text-[8px] shrink-0 shadow-sm" style={{ transform: 'rotate(45deg)', borderRadius: '2px' }}>
+                <span style={{ transform: 'rotate(-45deg)' }}>💎</span>
+              </div>
+              <span className="text-xs font-medium text-slate-700">Diamond Mine</span>
+            </div>
+
+            {/* Coltan/Tin Mine */}
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 bg-gradient-to-br from-emerald-300 to-emerald-500 border-2 border-emerald-200 flex items-center justify-center text-white text-[8px] shrink-0 shadow-sm" style={{ transform: 'rotate(45deg)', borderRadius: '2px' }}>
+                <span style={{ transform: 'rotate(-45deg)' }}>⚡</span>
+              </div>
+              <span className="text-xs font-medium text-slate-700">Coltan / Tin Mine</span>
+            </div>
+
+            <div className="border-t border-slate-200 my-2" />
+
+            <p className="text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Logistics Corridors</p>
+
+            {/* Railway Corridor */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-1 border-t-2 border-dashed border-orange-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-700">Railway Corridor</span>
+            </div>
+
+            {/* Road Corridor */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-1 border-t-2 border-dashed border-red-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-700">Road Corridor</span>
+            </div>
+
+            {/* River-Rail Corridor */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-1 border-t-2 border-dashed border-blue-400 shrink-0" />
+              <span className="text-xs font-medium text-slate-700">River-Rail Corridor</span>
+            </div>
           </div>
         )}
       </div>

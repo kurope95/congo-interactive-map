@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Interactive topographic map of the Congo River showing navigable sections, non-navigable rapids, railway bypasses, and key cities.",
   keywords: ["Congo River", "navigation", "railway", "topographic map", "Livingstone Falls", "Stanley Falls", "DRC"],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/logo.svg",
   },
 };
 

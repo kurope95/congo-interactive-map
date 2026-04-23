@@ -5,7 +5,7 @@ import MapController from '@/components/congo/MapController';
 import BypassInfoPanel from '@/components/congo/BypassInfoPanel';
 import Legend from '@/components/congo/Legend';
 import type { RailwayBypass } from '@/data/congo-river-data';
-import { railwayBypasses } from '@/data/congo-river-data';
+import { railwayBypasses, miningLocations, logisticsCorridors } from '@/data/congo-river-data';
 import { Train, Waves, X, ChevronRight } from 'lucide-react';
 
 export default function Home() {
@@ -142,13 +142,18 @@ export default function Home() {
             </div>
             <div className="w-px h-8 bg-slate-200" />
             <div className="text-center">
-              <div className="text-lg font-extrabold text-red-600">850</div>
-              <div className="text-slate-500 font-medium">km non-navigable</div>
+              <div className="text-lg font-extrabold text-amber-600">{miningLocations.length}</div>
+              <div className="text-slate-500 font-medium">mining sites</div>
             </div>
             <div className="w-px h-8 bg-slate-200" />
             <div className="text-center">
-              <div className="text-lg font-extrabold text-orange-600">4</div>
+              <div className="text-lg font-extrabold text-orange-600">{railwayBypasses.length}</div>
               <div className="text-slate-500 font-medium">railway bypasses</div>
+            </div>
+            <div className="w-px h-8 bg-slate-200" />
+            <div className="text-center">
+              <div className="text-lg font-extrabold text-violet-600">{logisticsCorridors.length}</div>
+              <div className="text-slate-500 font-medium">logistics corridors</div>
             </div>
           </div>
         </div>

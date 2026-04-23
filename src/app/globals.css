@@ -233,6 +233,29 @@
 }
 
 /* ============================================= */
+/* MINE MARKER OVERRIDES                         */
+/* ============================================= */
+
+.mine-marker {
+  background: none !important;
+  border: none !important;
+}
+
+/* ============================================= */
+/* LOGISTICS CORRIDOR ANIMATION                   */
+/* ============================================= */
+
+.logistics-corridor {
+  animation: corridor-flow 3s linear infinite;
+}
+
+@keyframes corridor-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+/* ============================================= */
 /* ANIMATIONS                                     */
 /* ============================================= */
 
